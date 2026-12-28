@@ -7,48 +7,47 @@ export default {
     };
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
 
-    const body = await request.text();
-    const auth = request.headers.get('Authorization') || '';
-    const groqUrl = 'https://api.groq.com/openai/v1/chat/completions';
-
-    // تلاش ۱: مستقیم به Groq با هدرهای کامل مرورگری
     try {
-      const r1 = await fetch(groqUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': auth,
-          'User-Agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36',
-          'Accept': 'application/json',
-          'Accept-Language': 'en-US,en;q=0.9',
-          'Origin': 'https://console.groq.com',
-          'Referer': 'https://console.groq.com/',
-        },
-        body,
-      });
-      const t1 = await r1.text();
-      if (r1.status !== 403 && r1.status !== 401) {
-        return new Response(t1, { status: r1.status, headers: { ...cors, 'Content-Type': 'application/json' } });
-      }
-    } catch (e) {}
+      const body = await request.json();
+      const apiKey = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+      const messages = body.messages || [];
+      const systemMsg = messages.find(m => m.role === 'system');
+      const chatHistory = messages.filter(m => m.role !== 'system');
 
-    // تلاش ۲: از طریق واسطه رایگان AllOrigins (IP غیر از Cloudflare)
-    try {
-      const r2 = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(groqUrl), {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': auth,
-        },
-        body,
-      });
-      const t2 = await r2.text();
-      return new Response(t2, { status: r2.status, headers: { ...cors, 'Content-Type': 'application/json' } });
-    } catch (e) {}
+      const contents = chatHistory.map(m => ({
+        role: m.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: typeof m.content === 'string' ? m.content : (Array.isArray(m.content) ? m.content.map(p => p.text || '').join(' ') : '') }]
+      }));
 
-    return new Response(JSON.stringify({ error: { message: 'Groq و AllOrigins هر دو جواب ندادن' } }), {
-      status: 500,
-      headers: { ...cors, 'Content-Type': 'application/json' },
-    });
+      const geminiBody = {
+        contents,
+        ...(systemMsg ? { systemInstruction: { parts: [{ text: systemMsg.content }] } } : {}),
+        generationConfig: { temperature: body.temperature ?? 0.6, maxOutputTokens: 8192 }
+      };
+
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(geminiBody)
+        }
+      );
+      const data = await r.json();
+      const text = data.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || JSON.stringify(data);
+
+      const openaiFormat = {
+        choices: [{ message: { role: 'assistant', content: text }, finish_reason: 'stop' }]
+      };
+      return new Response(JSON.stringify(openaiFormat), {
+        status: 200,
+        headers: { ...cors, 'Content-Type': 'application/json' }
+      });
+    } catch (e) {
+      return new Response(JSON.stringify({ error: { message: e.message } }), {
+        status: 500,
+        headers: { ...cors, 'Content-Type': 'application/json' }
+      });
+    }
   }
 }
