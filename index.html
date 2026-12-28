@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1e40af">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>شیمی‌یار</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/mhchem.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/smiles-drawer@2.1.7/dist/smiles-drawer.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+(function() {
+  const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e40af"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs><rect width="512" height="512" rx="110" fill="url(#g)"/><circle cx="380" cy="130" r="28" fill="#93c5fd" opacity="0.45"/><circle cx="130" cy="380" r="22" fill="#93c5fd" opacity="0.35"/><path d="M210 115h92v26h-18v92l96 162a28 28 0 0 1-24 42H156a28 28 0 0 1-24-42l96-162v-92h-18z" fill="#ffffff"/><path d="M175 340h162l36 60a14 14 0 0 1-12 21H151a14 14 0 0 1-12-21z" fill="#38bdf8"/><circle cx="235" cy="355" r="14" fill="#ffffff" opacity="0.9"/><circle cx="285" cy="375" r="18" fill="#ffffff" opacity="0.85"/></svg>`;
+  const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+  const manifest = {
+    name: 'شیمی‌یار',
+    short_name: 'شیمی‌یار',
+    description: 'دستیار هوشمند شیمی، تحلیل فایل و رسم ساختار مولکول',
+    start_url: './',
+    scope: './',
+    display: 'standalone',
+    background_color: '#f1f5f9',
+    theme_color: '#1e40af',
+    orientation: 'portrait',
+    lang: 'fa',
+    dir: 'rtl',
+    icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+  };
+  const mLink = document.createElement('link');
+  mLink.rel = 'manifest';
+  mLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+  document.head.appendChild(mLink);
+
+  const iLink = document.createElement('link');
+  iLink.rel = 'icon';
+  iLink.type = 'image/svg+xml';
+  iLink.href = iconUrl;
+  document.head.appendChild(iLink);
+})();
+</script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Vazirmatn', sans-serif; background: #f1f5f9; color: #0f172a; min-height: 100vh; -webkit-tap-highlight-color: transparent; }
+.hidden { display: none !important; }
+.screen { min-height: 100vh; }
+.offscreen-file-input { position: fixed; left: -9999px; top: -9999px; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+
+#login-screen { display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(160deg, #eff6ff 0%, #f1f5f9 100%); }
+.login-box { background: white; border-radius: 24px; padding: 34px 24px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 12px 40px rgba(30, 64, 175, 0.12); border: 1px solid #e2e8f0; }
+.logo { font-size: 48px; margin-bottom: 8px; }
+.login-box h1 { margin-bottom: 8px; font-size: 24px; color: #1e40af; font-weight: 800; }
+.login-box p { margin-bottom: 20px; color: #64748b; font-size: 13.5px; }
+.login-box input { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 12px; font-family: inherit; font-size: 16px; margin-bottom: 12px; text-align: center; outline: none; transition: border-color .2s; }
+.login-box input:focus { border-color: #3b82f6; }
+.login-box button { width: 100%; padding: 12px; background: linear-gradient(135deg, #2563eb, #3b82f6); color: white; border: none; border-radius: 12px; font-family: inherit; font-size: 15px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 12px rgba(37,99,235,0.25); }
+.error { color: #dc2626; font-size: 13px; min-height: 18px; margin-top: 8px; }
+
+header { background: linear-gradient(135deg, #1e40af, #2563eb); color: white; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 10px rgba(30,64,175,0.2); }
+header h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
+#logout-btn { background: rgba(255,255,255,0.18); color: white; border: 1px solid rgba(255,255,255,0.25); padding: 6px 12px; border-radius: 9px; font-family: inherit; cursor: pointer; font-size: 12px; font-weight: 600; }
+
+.tabs { display: flex; background: white; border-bottom: 1px solid #e2e8f0; position: sticky; top: 47px; z-index: 9; }
+.tab { flex: 1; padding: 10px 6px; background: none; border: none; font-family: inherit; font-size: 12.5px; cursor: pointer; color: #64748b; border-bottom: 3px solid transparent; transition: all .2s; font-weight: 600; }
+.tab.active { color: #1d4ed8; border-bottom-color: #2563eb; font-weight: 800; }
+
+main { height: calc(100vh - 93px); overflow: hidden; }
+.tab-content { display: none; height: 100%; overflow-y: auto; }
+.tab-content.active { display: flex; flex-direction: column; }
+
+#chat-tab { padding: 0; }
+.chat-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 7px 10px; background: #ffffff; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #475569; }
+.chat-toolbar .left-btns { display: flex; gap: 6px; align-items: center; }
+.chat-toolbar button { background: #f8fafc; border: 1px solid #cbd5e1; padding: 5px 9px; border-radius: 8px; font-family: inherit; font-size: 11.5px; cursor: pointer; color: #334155; font-weight: 600; }
+.chat-toolbar button.new-btn { background: #2563eb; color: white; border-color: #2563eb; }
+.chat-toolbar button.danger-btn { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
+
+#chat-messages { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 12px; }
+
+.msg { max-width: 94%; padding: 12px 14px; border-radius: 18px; line-height: 1.8; word-wrap: break-word; font-size: 13.5px; }
+.msg.user { background: linear-gradient(135deg, #2563eb, #3b82f6); color: white; align-self: flex-start; border-bottom-right-radius: 5px; white-space: pre-wrap; box-shadow: 0 4px 12px rgba(37,99,235,0.22); font-weight: 500; }
+.msg.assistant { background: #ffffff; color: #1e293b; align-self: flex-end; border-bottom-left-radius: 5px; box-shadow: 0 4px 18px rgba(15,23,42,0.06); border: 1px solid #e2e8f0; width: 94%; }
+.msg.sys-msg { align-self: center; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; font-size: 12px; padding: 8px 12px; border-radius: 10px; max-width: 94%; text-align: center; }
+
+.user-attachments { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.user-attach-chip { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.35); padding: 3px 8px; border-radius: 8px; font-size: 11px; color: #fff; display: inline-flex; align-items: center; gap: 4px; }
+.user-attach-thumb { max-width: 145px; max-height: 105px; border-radius: 8px; border: 2px solid rgba(255,255,255,0.5); object-fit: cover; display: block; }
+
+.md-content > *:first-child { margin-top: 0; }
+.md-content > *:last-child { margin-bottom: 0; }
+.md-content p { margin: 6px 0; }
+.md-content h1, .md-content h2, .md-content h3, .md-content h4 { color: #1e3a8a; font-weight: 800; line-height: 1.5; margin: 12px 0 7px; }
+.md-content h1 { font-size: 16px; border-bottom: 2px solid #dbeafe; padding-bottom: 4px; }
+.md-content h2 { font-size: 15px; }
+.md-content h3 { font-size: 13.5px; background: #eff6ff; color: #1d4ed8; padding: 5px 11px; border-radius: 9px; display: inline-block; border: 1px solid #dbeafe; }
+.md-content strong { font-weight: 800; color: #0f172a; }
+.md-content em { font-style: normal; color: #1d4ed8; background: #eff6ff; padding: 1px 6px; border-radius: 6px; font-weight: 600; }
+.md-content ul, .md-content ol { padding-right: 18px; margin: 6px 0; }
+.md-content li { margin-bottom: 4px; }
+.md-content li::marker { color: #3b82f6; font-weight: bold; }
+.md-content code { background: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 6px; font-size: 12px; direction: ltr; display: inline-block; border: 1px solid #e2e8f0; }
+.md-content pre { background: #0f172a; color: #f8fafc; padding: 10px; border-radius: 10px; overflow-x: auto; margin: 8px 0; direction: ltr; }
+.md-content pre code { background: none; color: inherit; border: none; padding: 0; }
+.md-content blockquote { border-right: 3px solid #3b82f6; background: #f8fafc; padding: 7px 11px; border-radius: 8px; margin: 8px 0; color: #475569; }
+.md-content hr { border: none; border-top: 1px dashed #cbd5e1; margin: 10px 0; }
+
+.table-wrap { overflow-x: auto; margin: 10px 0; border-radius: 12px; border: 1px solid #cbd5e1; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
+.md-content table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff; min-width: 240px; }
+.md-content th { background: #eff6ff; color: #1e3a8a; font-weight: 800; padding: 8px 10px; text-align: right; border-bottom: 1px solid #cbd5e1; white-space: nowrap; }
+.md-content td { padding: 7px 10px; border-bottom: 1px solid #f1f5f9; color: #334155; vertical-align: top; line-height: 1.6; }
+.md-content tr:last-child td { border-bottom: none; }
+.md-content tr:nth-child(even) td { background: #f8fafc; }
+
+.math-card { margin: 10px 0; padding: 12px 10px; background: #f8fafc; border: 1px solid #dbeafe; border-radius: 14px; overflow-x: auto; overflow-y: hidden; direction: ltr; text-align: center; box-shadow: 0 2px 8px rgba(30,64,175,0.05); }
+.math-card .katex-display { margin: 0; }
+.math-inline { display: inline-block; direction: ltr; vertical-align: middle; margin: 0 3px; }
+.katex { font-size: 1.05em; direction: ltr; }
+.math-fallback { direction: ltr; display: inline-block; font-family: monospace; font-size: 13px; color: #1e3a8a; }
+
+.visual-card { margin: 10px 0; padding: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; text-align: center; }
+.visual-card img, .visual-card canvas { max-width: 100%; height: auto; background: white; border-radius: 10px; display: block; margin: 0 auto; padding: 4px; }
+.visual-card .smiles-caption { font-size: 11px; color: #475569; direction: ltr; margin-top: 6px; word-break: break-all; background: #e2e8f0; padding: 3px 8px; border-radius: 6px; display: inline-block; font-family: monospace; }
+.visual-card .ai-img-caption { font-size: 11px; color: #475569; margin-top: 6px; line-height: 1.5; }
+.ai-img-loading { padding: 28px 12px; font-size: 13px; color: #2563eb; font-weight: 600; }
+.reaction-row { display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: nowrap; overflow-x: auto; }
+.reaction-row img, .reaction-row canvas { max-width: 44%; height: auto; }
+.reaction-arrow { font-size: 22px; color: #2563eb; font-weight: bold; flex-shrink: 0; }
+.card-actions { display: flex; gap: 6px; justify-content: center; margin-top: 7px; flex-wrap: wrap; }
+.card-actions button { font-family: inherit; font-size: 11px; padding: 5px 10px; border-radius: 8px; border: none; cursor: pointer; background: #2563eb; color: white; font-weight: 600; }
+
+#pending-attachments { display: flex; gap: 6px; flex-wrap: wrap; padding: 6px 10px; background: #f8fafc; border-top: 1px solid #e2e8f0; }
+.attach-pill { background: white; border: 1px solid #cbd5e1; border-radius: 10px; padding: 4px 8px; font-size: 11.5px; color: #334155; display: inline-flex; align-items: center; gap: 5px; max-width: 190px; }
+.attach-pill img { width: 30px; height: 30px; object-fit: cover; border-radius: 5px; }
+.attach-pill .ap-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.attach-pill .ap-del { background: #fee2e2; color: #dc2626; border: none; border-radius: 50%; width: 18px; height: 18px; cursor: pointer; font-size: 11px; line-height: 1; flex-shrink: 0; }
+
+.chat-input-row { display: flex; gap: 6px; padding: 8px 10px; background: white; border-top: 1px solid #e2e8f0; align-items: flex-end; }
+#attach-btn { padding: 8px 10px; background: #eff6ff; color: #1d4ed8; border: 2px solid #bfdbfe; border-radius: 12px; font-size: 18px; cursor: pointer; line-height: 1; flex-shrink: 0; }
+#chat-input { flex: 1; padding: 9px 11px; border: 2px solid #e2e8f0; border-radius: 14px; font-family: inherit; font-size: 13.5px; resize: none; max-height: 100px; outline: none; background: #f8fafc; transition: border-color .2s, background .2s; }
+#chat-input:focus { border-color: #3b82f6; background: #fff; }
+#send-btn { padding: 9px 14px; background: linear-gradient(135deg, #16a34a, #22c55e); color: white; border: none; border-radius: 12px; font-family: inherit; font-weight: bold; cursor: pointer; font-size: 13.5px; box-shadow: 0 3px 10px rgba(22,163,74,0.25); flex-shrink: 0; }
+#send-btn:disabled { opacity: 0.5; }
+
+.attach-sheet { background: white; border-radius: 20px; width: 100%; max-width: 340px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+.attach-sheet h3 { font-size: 15px; color: #1e3a8a; text-align: center; margin-bottom: 4px; font-weight: 800; }
+.sheet-option { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid #e2e8f0; background: #f8fafc; cursor: pointer; font-family: inherit; font-size: 13.5px; font-weight: 700; color: #1e293b; text-align: right; }
+.sheet-option .s-icon { font-size: 22px; }
+.sheet-option .s-sub { font-size: 11px; color: #64748b; font-weight: 500; display: block; margin-top: 2px; }
+.sheet-cancel { margin-top: 4px; padding: 10px; border-radius: 12px; border: none; background: #f1f5f9; color: #475569; font-family: inherit; font-weight: 700; cursor: pointer; }
+
+.draw-container { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.draw-box { background: white; border-radius: 16px; padding: 14px; box-shadow: 0 4px 16px rgba(15,23,42,0.05); border: 1px solid #e2e8f0; }
+.draw-box h2 { font-size: 14.5px; color: #1e40af; margin-bottom: 10px; font-weight: 800; }
+.input-row { display: flex; gap: 6px; margin-bottom: 8px; }
+.input-row input { flex: 1; padding: 9px 11px; border: 2px solid #e2e8f0; border-radius: 11px; font-family: inherit; font-size: 13px; outline: none; background: #f8fafc; }
+.input-row input:focus { border-color: #3b82f6; background: #fff; }
+.btn { padding: 8px 12px; border: none; border-radius: 11px; font-family: inherit; font-size: 12.5px; font-weight: bold; cursor: pointer; color: white; background: #2563eb; }
+.btn.green { background: #16a34a; }
+.btn.orange { background: #ea580c; }
+.btn.purple { background: #7c3aed; }
+.btn.gray { background: #64748b; }
+.btn:disabled { opacity: 0.5; }
+.btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.presets { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+.preset-chip { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 20px; padding: 4px 10px; font-family: inherit; font-size: 11.5px; cursor: pointer; color: #1d4ed8; font-weight: 600; }
+#draw-preview { min-height: 190px; background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 14px; display: flex; align-items: center; justify-content: center; padding: 8px; margin-top: 8px; overflow-x: auto; }
+.draw-status { font-size: 12px; margin-top: 6px; min-height: 18px; color: #475569; }
+.draw-status.err { color: #dc2626; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 8px; margin-top: 8px; }
+.gallery-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 6px; text-align: center; position: relative; }
+.gallery-item img { width: 100%; height: 85px; object-fit: contain; background: white; border-radius: 8px; }
+.gallery-item .g-name { font-size: 11px; color: #1e293b; margin-top: 4px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gallery-item .g-smiles { font-size: 9px; color: #64748b; direction: ltr; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gallery-item .g-del { position: absolute; top: 4px; left: 4px; background: #ef4444; color: white; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; cursor: pointer; }
+
+.settings-box { padding: 18px; max-width: 500px; margin: 0 auto; width: 100%; }
+.settings-box h2 { margin-bottom: 14px; font-size: 16px; color: #1e40af; font-weight: 800; }
+.settings-box label { display: block; margin-bottom: 5px; font-size: 13px; color: #475569; font-weight: 600; margin-top: 10px; }
+.settings-box input, .settings-box select { width: 100%; padding: 9px 10px; border: 2px solid #e2e8f0; border-radius: 11px; font-family: inherit; font-size: 13.5px; margin-bottom: 8px; outline: none; background: #fff; }
+.settings-box input { direction: ltr; }
+.settings-box button { padding: 9px 16px; background: #2563eb; color: white; border: none; border-radius: 11px; font-family: inherit; cursor: pointer; font-size: 13px; font-weight: bold; }
+.settings-box button.danger { background: #dc2626; }
+.status { margin-top: 6px; font-size: 12.5px; min-height: 18px; }
+.status.ok { color: #16a34a; }
+.status.err { color: #dc2626; }
+.settings-box hr { margin: 18px 0; border: none; border-top: 1px solid #e2e8f0; }
+.hint { font-size: 11.5px; color: #64748b; margin-top: 5px; }
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 14px; backdrop-filter: blur(2px); }
+.modal-box { background: white; border-radius: 18px; width: 100%; max-width: 440px; max-height: 82vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 16px 48px rgba(0,0,0,0.25); }
+.modal-header { padding: 12px 14px; background: linear-gradient(135deg, #1e40af, #2563eb); color: white; display: flex; justify-content: space-between; align-items: center; }
+.modal-header h3 { font-size: 14.5px; font-weight: 700; }
+.modal-header button { background: rgba(255,255,255,0.2); color: white; border: none; border-radius: 8px; padding: 5px 10px; font-family: inherit; cursor: pointer; font-size: 12px; }
+.modal-body { padding: 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.session-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.session-item.active { border-color: #3b82f6; background: #eff6ff; }
+.session-info { flex: 1; min-width: 0; }
+.session-title { font-size: 13px; font-weight: 700; color: #1e3a8a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.session-meta { font-size: 11px; color: #64748b; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.session-actions { display: flex; gap: 5px; }
+.session-actions button { font-family: inherit; font-size: 11px; padding: 5px 8px; border-radius: 8px; border: none; cursor: pointer; color: white; font-weight: 600; }
+.session-actions .open-s { background: #2563eb; }
+.session-actions .del-s { background: #ef4444; }
+.modal-footer { padding: 10px 12px; border-top: 1px solid #e2e8f0; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; background: #f8fafc; }
+.modal-footer button { font-family: inherit; font-size: 11.5px; padding: 6px 10px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; color: #334155; font-weight: 600; }
+
+#confirm-modal, #attach-menu-modal { z-index: 200; }
+.confirm-box { background: white; border-radius: 20px; width: 100%; max-width: 340px; padding: 20px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+.confirm-box h3 { font-size: 16px; color: #1e3a8a; margin-bottom: 8px; font-weight: 800; }
+.confirm-box p { font-size: 13.5px; color: #475569; margin-bottom: 18px; line-height: 1.6; }
+.confirm-actions { display: flex; gap: 10px; }
+.confirm-actions button { flex: 1; padding: 10px; border: none; border-radius: 11px; font-family: inherit; font-size: 13.5px; font-weight: bold; cursor: pointer; }
+.confirm-actions .cancel-btn { background: #f1f5f9; color: #334155; }
+.confirm-actions .ok-btn { background: #dc2626; color: white; }
+.confirm-actions .ok-btn.blue { background: #2563eb; }
+
+#toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #0f172a; color: white; padding: 10px 18px; border-radius: 12px; font-size: 13px; z-index: 300; box-shadow: 0 6px 20px rgba(0,0,0,0.25); transition: opacity .25s; max-width: 90vw; text-align: center; }
+</style>
+</head>
+<body>
+
+<div id="login-screen" class="screen">
+  <div class="login-box">
+    <div class="logo">🧪</div>
+    <h1>شیمی‌یار</h1>
+    <p id="login-subtitle">رمز عبور برنامه را وارد کنید</p>
+    <input type="password" id="login-password" placeholder="رمز عبور" autocomplete="off">
+    <button id="login-btn">ورود</button>
+    <p id="login-error" class="error"></p>
+    <button id="reset-login-pw-btn" style="margin-top:12px;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;padding:8px 14px;border-radius:10px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;">🔑 بازنشانی رمز به پیش‌فرض</button>
+  </div>
+</div>
+
+<div id="app-screen" class="screen hidden">
+  <header>
+    <h1>🧪 شیمی‌یار</h1>
+    <button id="logout-btn">خروج</button>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="chat">💬 گفتگو</button>
+    <button class="tab" data-tab="draw">🧬 رسم و ساختار</button>
+    <button class="tab" data-tab="settings">⚙️ تنظیمات</button>
+  </nav>
+
+  <main>
+    <section id="chat-tab" class="tab-content active">
+      <div class="chat-toolbar">
+        <div class="left-btns">
+          <button class="new-btn" id="new-chat-btn">+ چت جدید</button>
+          <button id="open-sessions-btn">📂 چت‌ها (<span id="sessions-count">0</span>)</button>
+        </div>
+        <button class="danger-btn" id="clear-chat-btn">🗑 پاک کردن چت</button>
+      </div>
+      <div id="chat-messages"></div>
+      <div id="pending-attachments" class="hidden"></div>
+      <div class="chat-input-row">
+        <button id="attach-btn" title="افزودن فایل یا تصویر">📎</button>
+        <input type="file" id="image-upload-input" class="offscreen-file-input" accept="image/*">
+        <input type="file" id="doc-upload-input" class="offscreen-file-input" multiple accept=".pdf,.docx,.doc,.txt,.md,.csv,.json,.xml,.html,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/csv,application/json">
+        <textarea id="chat-input" placeholder="بنویسید..." rows="2"></textarea>
+        <button id="send-btn">ارسال</button>
+      </div>
+    </section>
+
+    <section id="draw-tab" class="tab-content">
+      <div class="draw-container">
+        <div class="draw-box">
+          <h2>🧬 رسم ساختار مولکول (مثل ChemDraw)</h2>
+          <div class="input-row">
+            <input type="text" id="mol-input" placeholder="نام مولکول (مثلاً بنزن / آسپرین) یا SMILES">
+            <button class="btn green" id="pubchem-btn">🔍 جستجو</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="render-smiles-btn">🎨 رسم SMILES</button>
+            <button class="btn purple" id="ask-ai-mol-btn">🤖 تحلیل با AI</button>
+          </div>
+          <div class="presets" id="presets"></div>
+          <div id="draw-preview"><span style="color:#94a3b8;font-size:12.5px;">ساختار اینجا رسم می‌شود...</span></div>
+          <p id="draw-status" class="draw-status"></p>
+          <div class="btn-row">
+            <button class="btn orange" id="save-mol-btn">💾 ذخیره در گوشی</button>
+            <button class="btn gray" id="download-mol-btn">⬇️ دانلود PNG</button>
+          </div>
+        </div>
+
+        <div class="draw-box">
+          <h2>📁 مولکول‌ها و تصاویر ذخیره‌شده</h2>
+          <div id="gallery" class="gallery"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings-tab" class="tab-content">
+      <div class="settings-box">
+        <h2>تنظیمات</h2>
+        <label>کلید API Groq:</label>
+        <input type="password" id="api-key-input" placeholder="gsk_...">
+        <button id="save-api-key">ذخیره کلید</button>
+        <p id="api-status" class="status"></p>
+
+        <label>مدل ترجیحی Groq (مدل‌های پشتیبان خودکار امتحان می‌شوند):</label>
+        <select id="model-select">
+          <option value="auto">🔄 خودکار (چرخش بین همه مدل‌های قوی)</option>
+          <option value="openai/gpt-oss-120b">openai/gpt-oss-120b (قوی)</option>
+          <option value="qwen/qwen3-32b">qwen/qwen3-32b (استدلال قوی)</option>
+          <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (همه‌کاره قوی)</option>
+          <option value="deepseek-r1-distill-llama-70b">deepseek-r1-distill-llama-70b (استدلال عمیق)</option>
+          <option value="llama-3.1-8b-instant">llama-3.1-8b-instant (سریع و سبک)</option>
+        </select>
+        <button id="save-model">ذخیره مدل</button>
+        <p id="model-status" class="status"></p>
+        <p class="hint">💡 خروجی تا ۸۱۹۲ توکن مجاز است و در صورت قطع شدن، خودکار ادامه متن تکمیل می‌شود.</p>
+
+        <hr>
+        <h2 style="font-size:14.5px;margin-bottom:8px;">🔒 تغییر رمز عبور شخصی</h2>
+        <label>رمز فعلی:</label>
+        <input type="password" id="cur-pw-input" placeholder="رمز فعلی">
+        <label>رمز جدید (حداقل ۴ کاراکتر):</label>
+        <input type="password" id="new-pw-input" placeholder="رمز جدید">
+        <button id="change-pw-btn">تغییر رمز</button>
+        <p id="pw-status" class="status"></p>
+
+        <hr>
+        <button id="reset-password" class="danger">بازنشانی رمز به پیش‌فرض</button>
+        <p class="hint">⚠️ رمز پیش‌فرض داخلی: shimiyar123 (بعد از نصب حتماً عوضش کن)</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="attach-menu-modal" class="modal-overlay hidden">
+  <div class="attach-sheet">
+    <h3>📎 چه چیزی پیوست می‌کنی؟</h3>
+    <button class="sheet-option" id="pick-image-btn">
+      <span class="s-icon">📷</span>
+      <span>انتخاب عکس / اسکرین‌شات<span class="s-sub">جزوه، ساختار مولکولی، فرمول، جدول</span></span>
+    </button>
+    <button class="sheet-option" id="pick-doc-btn">
+      <span class="s-icon">📄</span>
+      <span>انتخاب فایل PDF / Word / متن<span class="s-sub">pdf، docx، txt، csv، json و...</span></span>
+    </button>
+    <button class="sheet-option" id="pick-ai-image-btn">
+      <span class="s-icon">🎨</span>
+      <span>تصویرسازی با هوش مصنوعی<span class="s-sub">شرح تصویر را بنویس تا بسازم</span></span>
+    </button>
+    <button class="sheet-cancel" id="attach-cancel-btn">انصراف</button>
+  </div>
+</div>
+
+<div id="sessions-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>📂 چت‌های ذخیره‌شده در گوشی</h3>
+      <button id="close-sessions-btn">✕ بستن</button>
+    </div>
+    <div class="modal-body" id="sessions-list"></div>
+    <div class="modal-footer">
+      <button id="export-backup-btn">📤 پشتیبان‌گیری (JSON)</button>
+      <button id="import-backup-btn">📥 بازیابی پشتیبان</button>
+      <input type="file" id="import-file-input" accept=".json" class="offscreen-file-input">
+    </div>
+  </div>
+</div>
+
+<div id="confirm-modal" class="modal-overlay hidden">
+  <div class="confirm-box">
+    <h3 id="confirm-title">تأیید</h3>
+    <p id="confirm-message">آیا مطمئن هستید؟</p>
+    <div class="confirm-actions">
+      <button class="cancel-btn" id="confirm-cancel">انصراف</button>
+      <button class="ok-btn" id="confirm-ok">تأیید</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="hidden">پیام</div>
+
+<script>
+const CONFIG = {
+  passwordKey: 'shimiyar_pw_hash',
+  sessionLoginKey: 'shimiyar_logged_in',
+  apiKey: 'shimiyar_api_key',
+  modelKey: 'shimiyar_model',
+  activeSessionKey: 'shimiyar_active_session',
+  apiUrl: 'https://api.groq.com/openai/v1/chat/completions',
+  defaultModel: 'auto',
+  defaultPassword: 'shimiyar123',
+  maxTokens: 8192,
+  textModels: [
+    'openai/gpt-oss-120b',
+    'qwen/qwen3-32b',
+    'llama-3.3-70b-versatile',
+    'deepseek-r1-distill-llama-70b',
+    'llama-3.1-8b-instant'
+  ],
+  visionModels: [
+    'meta-llama/llama-4-scout-17b-16e-instruct',
+    'meta-llama/llama-4-maverick-17b-128e-instruct',
+    'qwen/qwen2.5-vl-32b-instruct',
+    'llama-3.2-11b-vision-preview'
+  ],
+};
+
+const $ = (id) => document.getElementById(id);
+const show = (el) => el.classList.remove('hidden');
+const hide = (el) => el.classList.add('hidden');
+
+let currentSession = null;
+let sessionsCache = [];
+let currentDrawSmiles = '';
+let confirmResolver = null;
+let pendingAttachments = [];
+
+function askConfirm(message, title = 'تأیید', danger = true) {
+  return new Promise((resolve) => {
+    confirmResolver = resolve;
+    $('confirm-title').textContent = title;
+    $('confirm-message').textContent = message;
+    const okBtn = $('confirm-ok');
+    okBtn.className = 'ok-btn' + (danger ? '' : ' blue');
+    okBtn.textContent = danger ? 'بله، انجام بده' : 'تأیید';
+    show($('confirm-modal'));
+  });
+}
+
+function closeConfirm(result) {
+  hide($('confirm-modal'));
+  if (confirmResolver) {
+    const r = confirmResolver;
+    confirmResolver = null;
+    r(result);
+  }
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  show(t);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => hide(t), 2800);
+}
+
+const loadedScripts = {};
+function loadScriptOnce(url) {
+  if (loadedScripts[url]) return loadedScripts[url];
+  loadedScripts[url] = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = url;
+    s.onload = () => resolve(true);
+    s.onerror = () => reject(new Error('بارگذاری کتابخانه ممکن نشد'));
+    document.head.appendChild(s);
+  });
+  return loadedScripts[url];
+}
+
+const DB_NAME = 'ShimiyarDB';
+const DB_VERSION = 1;
+let db = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error('IndexedDB پشتیبانی نمی‌شود'));
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('sessions')) d.createObjectStore('sessions', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('gallery')) d.createObjectStore('gallery', { keyPath: 'id' });
+    };
+    req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function idbPut(storeName, obj) {
+  return new Promise((resolve, reject) => {
+    if (!db) return reject(new Error('DB closed'));
+    const tx = db.transaction(storeName, 'readwrite');
+    tx.objectStore(storeName).put(obj);
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function idbGetAll(storeName) {
+  return new Promise((resolve, reject) => {
+    if (!db) return reject(new Error('DB closed'));
+    const tx = db.transaction(storeName, 'readonly');
+    const req = tx.objectStore(storeName).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function idbDelete(storeName, key) {
+  return new Promise((resolve, reject) => {
+    if (!db) return reject(new Error('DB closed'));
+    const tx = db.transaction(storeName, 'readwrite');
+    tx.objectStore(storeName).delete(key);
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+
+async function sha256(text) {
+  if (window.crypto && crypto.subtle) {
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch (e) {}
+  }
+  let h = 0;
+  for (let i = 0; i < text.length; i++) { h = ((h << 5) - h) + text.charCodeAt(i); h |= 0; }
+  return 'fb_' + Math.abs(h).toString(16);
+}
+
+function getModel() {
+  return localStorage.getItem(CONFIG.modelKey) || CONFIG.defaultModel;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function getLocalBackupList() {
+  try { return JSON.parse(localStorage.getItem('shimiyar_sessions_backup') || '[]'); }
+  catch (e) { return []; }
+}
+
+function setLocalBackupList(list) {
+  try {
+    const light = list.slice(0, 50).map(s => ({
+      ...s,
+      messages: (s.messages || []).map(m => ({
+        ...m,
+        attachments: (m.attachments || []).map(a =>
+          a.type === 'image' ? { type: 'image_meta', name: a.name } : a
+        ),
+        _apiText: undefined
+      }))
+    }));
+    localStorage.setItem('shimiyar_sessions_backup', JSON.stringify(light));
+  } catch (e) {}
+}
+
+function normalizeSmiles(raw) {
+  if (!raw) return '';
+  let s = raw.trim();
+  s = s.replace(/^```(?:smiles)?/i, '').replace(/```$/i, '').trim();
+  s = s.replace(/^\[SMILES:\s*/i, '').replace(/\]$/i, '').trim();
+  s = s.replace(/[`"'“”‘’]/g, '');
+  s = s.replace(/\s+/g, '');
+
+  const formulaMap = {
+    'H2O': 'O', 'CO2': 'O=C=O', 'NH3': 'N', 'CH4': 'C',
+    'C2H6': 'CC', 'C2H5OH': 'CCO', 'C2H6O': 'CCO', 'CH3OH': 'CO', 'CH4O': 'CO',
+    'C6H6': 'c1ccccc1', 'C6H12O6': 'OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@@H]1O',
+    'H2SO4': 'OS(=O)(=O)O', 'HCl': 'Cl', 'NaCl': '[Na+].[Cl-]',
+    'O2': 'O=O', 'N2': 'N#N', 'H2': '[H][H]', 'C2H2': 'C#C', 'C2H4': 'C=C',
+    'C3H8': 'CCC', 'C4H10': 'CCCC', 'C6H12': 'C1CCCCC1', 'C6H5OH': 'Oc1ccccc1',
+    'CH3COOH': 'CC(=O)O', 'C2H4O2': 'CC(=O)O', 'CaCO3': '[Ca+2].[O-]C(=O)[O-]',
+    'NaOH': '[Na+].[OH-]', 'O3': '[O-][O+]=O', 'H2O2': 'OO'
+  };
+  const upper = s.toUpperCase();
+  if (formulaMap[upper]) return formulaMap[upper];
+  return s;
+}
+
+function initLogin() {
+  if (localStorage.getItem(CONFIG.sessionLoginKey) === 'true') {
+    showApp();
+    return;
+  }
+  $('login-subtitle').textContent = 'رمز عبور برنامه را وارد کنید';
+  show($('login-screen'));
+}
+
+async function verifyPassword(pw) {
+  const storedHash = localStorage.getItem(CONFIG.passwordKey);
+  if (storedHash) return (await sha256(pw)) === storedHash;
+  return pw === CONFIG.defaultPassword;
+}
+
+async function handleLogin() {
+  const pw = $('login-password').value;
+  if (!pw) return;
+  const errEl = $('login-error');
+  errEl.textContent = '';
+
+  const ok = await verifyPassword(pw);
+  if (ok) {
+    if (!localStorage.getItem(CONFIG.passwordKey)) {
+      localStorage.setItem(CONFIG.passwordKey, await sha256(pw));
+    }
+    localStorage.setItem(CONFIG.sessionLoginKey, 'true');
+    showApp();
+  } else {
+    errEl.textContent = 'رمز عبور اشتباه است';
+    $('login-password').value = '';
+  }
+}
+
+function logout() {
+  localStorage.removeItem(CONFIG.sessionLoginKey);
+  location.reload();
+}
+
+async function showApp() {
+  hide($('login-screen'));
+  show($('app-screen'));
+  try { await openDB(); } catch (e) { console.warn('DB error', e); }
+  initTabs();
+  await initChatManager();
+  initDraw();
+  initSettings();
+}
+
+function initTabs() {
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      $(tab.dataset.tab + '-tab').classList.add('active');
+    });
+  });
+}
+
+async function compressImage(file, maxDim = 800) {
+  const rawDataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('خواندن فایل عکس ناموفق بود'));
+    reader.readAsDataURL(file);
+  });
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        let { width, height } = img;
+        if (!width || !height) { resolve(rawDataUrl); return; }
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.78));
+      } catch (e) { resolve(rawDataUrl); }
+    };
+    img.onerror = () => resolve(rawDataUrl);
+    img.src = rawDataUrl;
+  });
+}
+
+async function extractPdfText(file) {
+  await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+  if (!window.pdfjsLib) throw new Error('pdf.js لود نشد');
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+  const arrayBuffer = await file.arrayBuffer();
+  const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  let text = '';
+  const maxPages = Math.min(pdf.numPages, 30);
+  for (let i = 1; i <= maxPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    const strings = content.items.map(item => item.str || '');
+    const pageTxt = strings.join(' ').replace(/\s+/g, ' ').trim();
+    if (pageTxt) text += `\n--- صفحه ${i} ---\n${pageTxt}\n`;
+  }
+  if (pdf.numPages > maxPages) text += `\n...(بقیه ${pdf.numPages - maxPages} صفحه خلاصه شد)`;
+  return text.trim();
+}
+
+async function extractDocxText(file) {
+  await loadScriptOnce('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js');
+  if (!window.mammoth) throw new Error('کتابخانه Word لود نشد');
+  const arrayBuffer = await file.arrayBuffer();
+  const result = await window.mammoth.extractRawText({ arrayBuffer });
+  return (result.value || '').trim();
+}
+
+async function handleFilesSelected(fileList) {
+  if (!fileList || fileList.length === 0) return;
+  showToast('در حال پردازش...');
+
+  for (const file of Array.from(fileList)) {
+    if (pendingAttachments.length >= 6) {
+      showToast('حداکثر ۶ فایل همزمان');
+      break;
+    }
+    const name = file.name || 'file';
+    const lower = name.toLowerCase();
+    const type = (file.type || '').toLowerCase();
+
+    try {
+      if (type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp|heic|heif)$/i.test(lower)) {
+        const dataUrl = await compressImage(file);
+        pendingAttachments.push({ type: 'image', name, dataUrl });
+      } else if (lower.endsWith('.pdf') || type === 'application/pdf') {
+        const text = await extractPdfText(file);
+        if (!text) throw new Error('متنی در PDF پیدا نشد؛ عکس بگیر و بفرست');
+        pendingAttachments.push({ type: 'text', name, content: text.slice(0, 11000), label: 'PDF' });
+      } else if (lower.endsWith('.docx') || type.includes('wordprocessingml')) {
+        const text = await extractDocxText(file);
+        if (!text) throw new Error('متنی در فایل Word پیدا نشد');
+        pendingAttachments.push({ type: 'text', name, content: text.slice(0, 11000), label: 'Word' });
+      } else if (/\.(txt|md|csv|json|xml|html|js|css|py|c|cpp|tex|smi|mol)$/i.test(lower) || type.startsWith('text/')) {
+        const text = await file.text();
+        pendingAttachments.push({ type: 'text', name, content: text.slice(0, 11000), label: 'متن' });
+      } else {
+        showToast(`فرمت ${name} پشتیبانی مستقیم ندارد`);
+      }
+    } catch (err) {
+      showToast(`خطا در ${name}: ${err.message}`);
+    }
+  }
+  renderPendingAttachments();
+}
+
+function renderPendingAttachments() {
+  const bar = $('pending-attachments');
+  bar.innerHTML = '';
+  if (pendingAttachments.length === 0) { hide(bar); return; }
+  show(bar);
+  pendingAttachments.forEach((att, idx) => {
+    const pill = document.createElement('div');
+    pill.className = 'attach-pill';
+    const icon = att.type === 'image' ? '🖼️' : '📄';
+    pill.innerHTML = `
+      ${att.type === 'image' ? `<img src="${att.dataUrl}" alt="">` : `<span>${icon}</span>`}
+      <span class="ap-name">${escapeHtml(att.name)}</span>
+      <button class="ap-del" title="حذف">✕</button>
+    `;
+    pill.querySelector('.ap-del').addEventListener('click', () => {
+      pendingAttachments.splice(idx, 1);
+      renderPendingAttachments();
+    });
+    bar.appendChild(pill);
+  });
+}
+
+function pubchemPngUrl(smiles) {
+  return `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/smiles/${encodeURIComponent(smiles)}/PNG?record_type=2d&image_size=480x360`;
+}
+
+function drawWithSmilesDrawer(smiles, canvas) {
+  return new Promise((resolve, reject) => {
+    if (!window.SmilesDrawer) return reject(new Error('SmilesDrawer لود نشد'));
+    const id = 'sd_' + Math.random().toString(36).slice(2);
+    canvas.id = id;
+    const drawer = new SmilesDrawer.Drawer({
+      width: canvas.width,
+      height: canvas.height,
+      padding: 15,
+      bondThickness: 1.5,
+      fontSizeLarge: 12,
+      fontSizeSmall: 8,
+    });
+    try {
+      SmilesDrawer.parse(smiles, (tree) => {
+        if (!tree) { reject(new Error('SMILES نامعتبر')); return; }
+        try { drawer.draw(tree, id, 'light', false); resolve(canvas); }
+        catch (e) { reject(e); }
+      }, (err) => reject(err || new Error('SMILES نامعتبر')));
+    } catch (e) { reject(e); }
+  });
+}
+
+async function buildMoleculeVisual(smiles) {
+  const clean = normalizeSmiles(smiles);
+  const card = document.createElement('div');
+  card.className = 'visual-card';
+
+  if (!clean) {
+    card.innerHTML = '<span style="color:#dc2626;font-size:12px;">SMILES خالی است</span>';
+    return card;
+  }
+
+  if (clean.includes('>>')) {
+    const parts = clean.split('>>');
+    const left = normalizeSmiles(parts[0]);
+    const right = normalizeSmiles(parts[1] || '');
+    const row = document.createElement('div');
+    row.className = 'reaction-row';
+    const makeSide = async (smi) => {
+      const wrap = document.createElement('div');
+      wrap.style.width = '46%';
+      if (!smi) return wrap;
+      try { await loadImageOrCanvas(smi, wrap); }
+      catch (e) { wrap.innerHTML = '<span style="color:#dc2626;font-size:11px;">نامعتبر</span>'; }
+      return wrap;
+    };
+    const leftEl = await makeSide(left);
+    const arrow = document.createElement('span');
+    arrow.className = 'reaction-arrow';
+    arrow.textContent = '⟶';
+    const rightEl = await makeSide(right);
+    row.appendChild(leftEl); row.appendChild(arrow); row.appendChild(rightEl);
+    card.appendChild(row);
+  } else {
+    try { await loadImageOrCanvas(clean, card); }
+    catch (e) {
+      card.innerHTML = `<span style="color:#dc2626;font-size:12px;">خطا در رسم: ${escapeHtml(e.message)}</span>`;
+      return card;
+    }
+  }
+
+  const cap = document.createElement('div');
+  cap.className = 'smiles-caption';
+  cap.textContent = 'SMILES: ' + clean;
+  card.appendChild(cap);
+
+  const actions = document.createElement('div');
+  actions.className = 'card-actions';
+  const saveBtn = document.createElement('button');
+  saveBtn.textContent = '💾 ذخیره در گالری';
+  saveBtn.addEventListener('click', async () => {
+    try {
+      const dataUrl = await exportSmilesPng(clean);
+      await saveToGallery(clean, clean, dataUrl);
+      saveBtn.textContent = '✅ ذخیره شد';
+      showToast('در گالری ذخیره شد');
+    } catch (e) { saveBtn.textContent = '❌ خطا'; }
+  });
+  actions.appendChild(saveBtn);
+  card.appendChild(actions);
+
+  return card;
+}
+
+async function loadImageOrCanvas(smiles, container) {
+  if (!smiles.includes('.')) {
+    const img = new Image();
+    img.alt = smiles;
+    img.style.maxWidth = '100%';
+    img.style.background = '#fff';
+
+    const loaded = await new Promise((resolve) => {
+      const timer = setTimeout(() => resolve(false), 4000);
+      img.onload = () => { clearTimeout(timer); resolve(true); };
+      img.onerror = () => { clearTimeout(timer); resolve(false); };
+      img.src = pubchemPngUrl(smiles);
+    });
+
+    if (loaded) { container.appendChild(img); return; }
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 560;
+  canvas.height = 340;
+  await drawWithSmilesDrawer(smiles, canvas);
+  container.appendChild(canvas);
+}
+
+async function exportSmilesPng(smiles) {
+  const clean = normalizeSmiles(smiles);
+  if (!clean.includes('>>')) {
+    try {
+      const c = document.createElement('canvas');
+      c.width = 700; c.height = 420;
+      await drawWithSmilesDrawer(clean, c);
+      const out = document.createElement('canvas');
+      out.width = 700; out.height = 420;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.drawImage(c, 0, 0);
+      return out.toDataURL('image/png');
+    } catch (e) {}
+  }
+  try {
+    const res = await fetch(pubchemPngUrl(clean));
+    if (res.ok) {
+      const blob = await res.blob();
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+  } catch (e) {}
+  throw new Error('دانلود تصویر ممکن نشد (VPN/اینترنت را چک کن)');
+}
+
+function buildAiImageElement(promptText) {
+  const card = document.createElement('div');
+  card.className = 'visual-card';
+  const cleanPrompt = String(promptText || '').trim();
+  const seed = Math.floor(Math.random() * 100000);
+  const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(cleanPrompt)}?width=640&height=640&nologo=true&seed=${seed}`;
+
+  const loading = document.createElement('div');
+  loading.className = 'ai-img-loading';
+  loading.textContent = '🎨 در حال تولید تصویر...';
+  card.appendChild(loading);
+
+  const img = new Image();
+  img.alt = cleanPrompt;
+  img.style.display = 'none';
+
+  img.onload = () => { loading.remove(); img.style.display = 'block'; card.appendChild(img); };
+  img.onerror = () => { loading.textContent = '❌ تولید تصویر ممکن نشد (اتصال/VPN را چک کن)'; loading.style.color = '#dc2626'; };
+  img.src = url;
+
+  const cap = document.createElement('div');
+  cap.className = 'ai-img-caption';
+  cap.textContent = '🎨 ' + cleanPrompt;
+  card.appendChild(cap);
+
+  const actions = document.createElement('div');
+  actions.className = 'card-actions';
+
+  const dlBtn = document.createElement('button');
+  dlBtn.textContent = '⬇️ دانلود تصویر';
+  dlBtn.addEventListener('click', async () => {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('دانلود نشد');
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = 'shimiyar_image_' + Date.now() + '.jpg';
+      a.click();
+      URL.revokeObjectURL(blobUrl);
+      showToast('تصویر دانلود شد');
+    } catch (e) { window.open(url, '_blank'); }
+  });
+
+  const galBtn = document.createElement('button');
+  galBtn.textContent = '💾 ذخیره در گالری';
+  galBtn.addEventListener('click', async () => {
+    try {
+      const res = await fetch(url);
+      const blob = await res.blob();
+      const dataUrl = await new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = reject;
+        r.readAsDataURL(blob);
+      });
+      await saveToGallery(cleanPrompt, cleanPrompt, dataUrl);
+      galBtn.textContent = '✅ ذخیره شد';
+      showToast('در گالری ذخیره شد');
+    } catch (e) { showToast('ذخیره در گالری ممکن نشد'); }
+  });
+
+  actions.appendChild(dlBtn);
+  actions.appendChild(galBtn);
+  card.appendChild(actions);
+
+  return card;
+}
+
+let mermaidLoaded = false;
+function loadMermaid(cb) {
+  if (mermaidLoaded && window.mermaid) { cb(); return; }
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js';
+  s.onload = () => {
+    mermaidLoaded = true;
+    window.mermaid.initialize({ startOnLoad: false, theme: 'neutral' });
+    cb();
+  };
+  s.onerror = () => cb(new Error('Mermaid لود نشد'));
+  document.head.appendChild(s);
+}
+
+async function buildMermaidElement(code) {
+  const card = document.createElement('div');
+  card.className = 'visual-card';
+  try {
+    await new Promise((res, rej) => loadMermaid(err => err ? rej(err) : res()));
+    const id = 'm' + Date.now() + Math.floor(Math.random() * 1000);
+    const { svg } = await window.mermaid.render(id, code);
+    card.innerHTML = svg;
+    card.querySelector('svg').style.maxWidth = '100%';
+  } catch (e) {
+    card.innerHTML = `<span style="color:#dc2626;font-size:12px;">خطا در دیاگرام</span>`;
+  }
+  return card;
+}
+
+function cleanLatexFallback(escapedLatex) {
+  let s = escapedLatex;
+  s = s.replace(/\\boxed\{/g, '');
+  s = s.replace(/\\text\{([^}]*)\}/g, '$1');
+  s = s.replace(/\\mathrm\{([^}]*)\}/g, '$1');
+  s = s.replace(/\\ce\{([^}]*)\}/g, '$1');
+  s = s.replace(/\\longrightarrow/g, ' ⟶ ');
+  s = s.replace(/\\rightarrow/g, ' → ');
+  s = s.replace(/\\rightleftharpoons/g, ' ⇌ ');
+  s = s.replace(/\\,/g, ' ');
+  s = s.replace(/\\;/g, ' ');
+  s = s.replace(/\\!/g, '');
+  s = s.replace(/\\_/g, '_');
+  s = s.replace(/_\{([^}]*)\}/g, '<sub>$1</sub>');
+  s = s.replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>');
+  s = s.replace(/_(\d+)/g, '<sub>$1</sub>');
+  s = s.replace(/\^(\d+)/g, '<sup>$1</sup>');
+  s = s.replace(/[{}]/g, '');
+  return s;
+}
+
+function buildMathElement(latex, displayMode) {
+  const card = document.createElement('div');
+  card.className = displayMode ? 'math-card' : 'math-inline';
+  let expr = String(latex || '').trim();
+
+  if (window.katex && typeof window.katex.renderToString === 'function') {
+    try {
+      const html = window.katex.renderToString(expr, {
+        displayMode: !!displayMode,
+        throwOnError: false,
+        strict: 'ignore',
+        trust: true,
+      });
+      card.innerHTML = html;
+      return card;
+    } catch (e) {}
+  }
+  card.innerHTML = `<span class="math-fallback">${cleanLatexFallback(escapeHtml(expr))}</span>`;
+  return card;
+}
+
+function fallbackMarkdown(text) {
+  let html = escapeHtml(text);
+  html = html.replace(/((?:^\|.*\|\s*$\n?)+)/gm, (tbl) => {
+    const lines = tbl.trim().split('\n').filter(Boolean);
+    if (lines.length < 2) return tbl;
+    let out = '<div class="table-wrap"><table>';
+    lines.forEach((line, idx) => {
+      if (/^\|?[\s\-:|]+\|?$/.test(line)) return;
+      const cells = line.split('|').slice(1, -1).map(c => c.trim());
+      const tag = idx === 0 ? 'th' : 'td';
+      out += '<tr>' + cells.map(c => `<${tag}>${c}</${tag}>`).join('') + '</tr>';
+    });
+    out += '</table></div>';
+    return out;
+  });
+  html = html.replace(/^###\s+(.+)$/gm, '<h3>$1</h3>');
+  html = html.replace(/^##\s+(.+)$/gm, '<h2>$1</h2>');
+  html = html.replace(/^#\s+(.+)$/gm, '<h1>$1</h1>');
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+  html = html.replace(/^\s*[-*]\s+(.+)$/gm, '• $1');
+  html = html.replace(/\n/g, '<br>');
+  return html;
+}
+
+function parseMarkdownToHtml(text) {
+  if (window.marked && typeof window.marked.parse === 'function') {
+    try {
+      window.marked.setOptions({ gfm: true, breaks: true });
+      let html = window.marked.parse(text);
+      html = html.replace(/<table>/g, '<div class="table-wrap"><table>');
+      html = html.replace(/<\/table>/g, '</table></div>');
+      return html;
+    } catch (e) {}
+  }
+  return fallbackMarkdown(text);
+}
+
+function extractBlocks(text) {
+  const blocks = [];
+  let working = String(text || '').replace(/\r\n/g, '\n');
+
+  const addBlock = (type, content) => {
+    const c = String(content || '').trim();
+    if (!c) return '';
+    blocks.push({ type, content: c });
+    return `\n@@B${blocks.length - 1}@@\n`;
+  };
+
+  working = working.replace(/```mermaid\s*([\s\S]*?)```/gi, (_, code) => addBlock('mermaid', code));
+  working = working.replace(/```(?:smiles|smi)\s*([\s\S]*?)```/gi, (_, code) => addBlock('smiles', code));
+  working = working.replace(/```(?:image|img|draw)\s*([\s\S]*?)```/gi, (_, code) => addBlock('image', code));
+
+  working = working.replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (full, lang, code) => {
+    const c = code.trim();
+    const lowerLang = (lang || '').toLowerCase();
+    if (!c) return '';
+
+    if (lowerLang === 'latex' || lowerLang === 'math' || /\\boxed|\\ce\{|\\text\{|\\frac|\\longrightarrow|\\rightarrow/.test(c)) {
+      return addBlock('math-display', c);
+    }
+    if (lowerLang === 'smiles' || lowerLang === 'smi' || /\[SMILES:/i.test(c)) {
+      return addBlock('smiles', c.replace(/\[SMILES:\s*/gi, '').replace(/\]/g, ''));
+    }
+    return '\n```' + lang + '\n' + c + '\n```\n';
+  });
+
+  working = working.replace(/\$\$([\s\S]*?)\$\$/g, (_, code) => addBlock('math-display', code));
+  working = working.replace(/\\\[([\s\S]*?)\\\]/g, (_, code) => addBlock('math-display', code));
+  working = working.replace(/\\\(([\s\S]*?)\\\)/g, (_, code) => addBlock('math-inline', code));
+
+  working = working.split('\n').map((line) => {
+    const t = line.trim();
+    if (!t) return line;
+    const hasRawLatex = /\\(boxed|ce|text|mathrm|frac|longrightarrow|rightarrow|rightleftharpoons)\b/.test(t);
+    const hasMathScript = /[_^]\{/.test(t);
+    if (hasRawLatex && (hasMathScript || /\\boxed|\\ce\{|\\longrightarrow|\\rightarrow/.test(t))) {
+      return addBlock('math-display', t);
+    }
+    return line;
+  }).join('\n');
+
+  working = working.replace(/\[SMILES:\s*([^\]]+)\]/gi, (_, code) => addBlock('smiles', code));
+  working = working.replace(/\[IMAGE:\s*([^\]]+)\]/gi, (_, prompt) => addBlock('image', prompt));
+
+  return { working, blocks };
+}
+
+async function renderRichContent(container, text) {
+  const { working, blocks } = extractBlocks(text);
+  const parts = working.split(/@@B(\d+)@@/g);
+  container.innerHTML = '';
+  container.className = 'md-content';
+
+  for (let i = 0; i < parts.length; i++) {
+    if (i % 2 === 0) {
+      const txt = parts[i].trim();
+      if (txt) {
+        const div = document.createElement('div');
+        div.innerHTML = parseMarkdownToHtml(txt);
+        div.querySelectorAll('pre').forEach(pre => {
+          if (!pre.textContent || !pre.textContent.trim()) pre.remove();
+        });
+        container.appendChild(div);
+      }
+    } else {
+      const idx = parseInt(parts[i], 10);
+      const b = blocks[idx];
+      if (!b) continue;
+      try {
+        let visualEl;
+        if (b.type === 'smiles') visualEl = await buildMoleculeVisual(b.content);
+        else if (b.type === 'mermaid') visualEl = await buildMermaidElement(b.content);
+        else if (b.type === 'image') visualEl = buildAiImageElement(b.content);
+        else if (b.type === 'math-display') visualEl = buildMathElement(b.content, true);
+        else if (b.type === 'math-inline') visualEl = buildMathElement(b.content, false);
+        if (visualEl) container.appendChild(visualEl);
+      } catch (e) { console.warn('render block err', e); }
+    }
+  }
+  return blocks;
+}
+
+function createNewSessionObject() {
+  const now = Date.now();
+  return {
+    id: 's_' + now + '_' + Math.floor(Math.random() * 1000),
+    title: 'چت جدید',
+    createdAt: now,
+    updatedAt: now,
+    messages: []
+  };
+}
+
+async function saveCurrentSession() {
+  if (!currentSession) return;
+  currentSession.updatedAt = Date.now();
+  try { if (db) await idbPut('sessions', currentSession); } catch (e) {}
+  const list = getLocalBackupList();
+  const filtered = list.filter(x => x.id !== currentSession.id);
+  filtered.unshift(currentSession);
+  setLocalBackupList(filtered);
+  localStorage.setItem(CONFIG.activeSessionKey, currentSession.id);
+  await refreshSessionsListCache();
+}
+
+async function removeSessionFromStorage(sessionId) {
+  try { if (db) await idbDelete('sessions', sessionId); } catch (e) {}
+  const filtered = getLocalBackupList().filter(x => x.id !== sessionId);
+  setLocalBackupList(filtered);
+}
+
+async function refreshSessionsListCache() {
+  let fromDb = [];
+  try { if (db) fromDb = await idbGetAll('sessions'); } catch (e) {}
+  const fromLs = getLocalBackupList();
+  const map = new Map();
+  fromLs.forEach(s => { if (s && s.id) map.set(s.id, s); });
+  fromDb.forEach(s => { if (s && s.id) map.set(s.id, s); });
+  sessionsCache = Array.from(map.values());
+  sessionsCache.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  $('sessions-count').textContent = sessionsCache.filter(s => s.messages && s.messages.length > 0).length;
+}
+
+async function renderMessageToUI(role, content, attachments = [], skipSave = false) {
+  const msgs = $('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + (role === 'system' ? 'sys-msg' : role);
+  msgs.appendChild(div);
+
+  const safeContent = String(content || '');
+
+  if (role === 'user') {
+    const attWrap = document.createElement('div');
+    attWrap.className = 'user-attachments';
+    (attachments || []).forEach(att => {
+      if (att.type === 'image' && att.dataUrl) {
+        const img = document.createElement('img');
+        img.className = 'user-attach-thumb';
+        img.src = att.dataUrl;
+        attWrap.appendChild(img);
+      } else {
+        const chip = document.createElement('span');
+        chip.className = 'user-attach-chip';
+        chip.textContent = `📄 ${att.name || 'فایل'}`;
+        attWrap.appendChild(chip);
+      }
+    });
+    if (attWrap.children.length > 0) div.appendChild(attWrap);
+    const txtNode = document.createElement('div');
+    txtNode.textContent = safeContent;
+    div.appendChild(txtNode);
+  } else if (role === 'system') {
+    div.textContent = safeContent;
+  } else {
+    div.textContent = safeContent;
+    await renderRichContent(div, safeContent);
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+async function startBlankSession(saveImmediately = true) {
+  currentSession = createNewSessionObject();
+  $('chat-messages').innerHTML = '';
+  if (saveImmediately) await saveCurrentSession();
+  else {
+    localStorage.setItem(CONFIG.activeSessionKey, currentSession.id);
+    await refreshSessionsListCache();
+  }
+}
+
+async function openSession(sessionId) {
+  await refreshSessionsListCache();
+  const target = sessionsCache.find(s => s.id === sessionId);
+  if (!target) return;
+  currentSession = target;
+  if (!Array.isArray(currentSession.messages)) currentSession.messages = [];
+  localStorage.setItem(CONFIG.activeSessionKey, currentSession.id);
+  $('chat-messages').innerHTML = '';
+
+  for (const m of currentSession.messages) {
+    try { await renderMessageToUI(m.role || 'assistant', m.content || '', m.attachments || [], true); }
+    catch (e) { console.warn('msg render err', e); }
+  }
+  hide($('sessions-modal'));
+}
+
+async function initChatManager() {
+  $('send-btn').addEventListener('click', sendMessage);
+  $('chat-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+
+  $('attach-btn').addEventListener('click', () => show($('attach-menu-modal')));
+  $('attach-cancel-btn').addEventListener('click', () => hide($('attach-menu-modal')));
+  $('attach-menu-modal').addEventListener('click', (e) => {
+    if (e.target === $('attach-menu-modal')) hide($('attach-menu-modal'));
+  });
+
+  $('pick-image-btn').addEventListener('click', () => { hide($('attach-menu-modal')); $('image-upload-input').click(); });
+  $('pick-doc-btn').addEventListener('click', () => { hide($('attach-menu-modal')); $('doc-upload-input').click(); });
+  $('pick-ai-image-btn').addEventListener('click', () => {
+    hide($('attach-menu-modal'));
+    $('chat-input').value = 'یک تصویر علمی و باکیفیت از ';
+    $('chat-input').focus();
+    showToast('ادامه متن را بنویس تا تصویر بسازم');
+  });
+
+  $('image-upload-input').addEventListener('change', async (e) => { await handleFilesSelected(e.target.files); e.target.value = ''; });
+  $('doc-upload-input').addEventListener('change', async (e) => { await handleFilesSelected(e.target.files); e.target.value = ''; });
+
+  $('new-chat-btn').addEventListener('click', async () => {
+    if (currentSession && currentSession.messages && currentSession.messages.length > 0) await startBlankSession(true);
+    else $('chat-messages').innerHTML = '';
+    pendingAttachments = [];
+    renderPendingAttachments();
+    showToast('چت جدید آماده است');
+  });
+
+  $('clear-chat-btn').addEventListener('click', async () => {
+    if (!currentSession || !currentSession.messages || currentSession.messages.length === 0) {
+      $('chat-messages').innerHTML = '';
+      showToast('چت خالی است');
+      return;
+    }
+    const ok = await askConfirm('تمام پیام‌های این چت پاک شوند؟', 'پاک کردن پیام‌های چت', true);
+    if (!ok) return;
+    currentSession.messages = [];
+    currentSession.title = 'چت جدید';
+    await saveCurrentSession();
+    $('chat-messages').innerHTML = '';
+    showToast('پیام‌های چت پاک شد');
+  });
+
+  $('open-sessions-btn').addEventListener('click', async () => { await showSessionsModal(); });
+  $('close-sessions-btn').addEventListener('click', () => hide($('sessions-modal')));
+  $('export-backup-btn').addEventListener('click', exportBackupJSON);
+  $('import-backup-btn').addEventListener('click', () => $('import-file-input').click());
+  $('import-file-input').addEventListener('change', importBackupJSON);
+
+  try {
+    await refreshSessionsListCache();
+    const lastId = localStorage.getItem(CONFIG.activeSessionKey);
+    if (lastId) {
+      const exists = sessionsCache.find(s => s.id === lastId);
+      if (exists) await openSession(lastId);
+      else await startBlankSession(false);
+    } else {
+      const nonEmpty = sessionsCache.find(s => s.messages && s.messages.length > 0);
+      if (nonEmpty) await openSession(nonEmpty.id);
+      else await startBlankSession(false);
+    }
+  } catch (e) {
+    console.warn('Session load error', e);
+    await startBlankSession(false);
+  }
+}
+
+async function showSessionsModal() {
+  await refreshSessionsListCache();
+  const listEl = $('sessions-list');
+  listEl.innerHTML = '';
+
+  const visibleSessions = sessionsCache.filter(s => s.messages && s.messages.length > 0);
+  if (visibleSessions.length === 0) {
+    listEl.innerHTML = '<p style="text-align:center;color:#64748b;font-size:13px;padding:14px;">هنوز چت ذخیره‌شده‌ای نداری.</p>';
+  } else {
+    visibleSessions.forEach(s => {
+      const item = document.createElement('div');
+      item.className = 'session-item' + (currentSession && currentSession.id === s.id ? ' active' : '');
+      const dateStr = new Date(s.updatedAt || s.createdAt || Date.now()).toLocaleString('fa-IR');
+      const lastMsg = s.messages[s.messages.length - 1]?.content || '';
+      const preview = String(lastMsg).replace(/\s+/g, ' ').slice(0, 40);
+
+      item.innerHTML = `
+        <div class="session-info">
+          <div class="session-title">${escapeHtml(s.title || 'چت')}</div>
+          <div class="session-meta">${dateStr} • ${s.messages.length} پیام • ${escapeHtml(preview)}...</div>
+        </div>
+        <div class="session-actions">
+          <button class="open-s">ادامه</button>
+          <button class="del-s">حذف</button>
+        </div>
+      `;
+      item.querySelector('.open-s').addEventListener('click', () => openSession(s.id));
+      item.querySelector('.del-s').addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const ok = await askConfirm('این چت برای همیشه حذف شود؟', 'حذف چت', true);
+        if (!ok) return;
+        await removeSessionFromStorage(s.id);
+        await refreshSessionsListCache();
+
+        if (currentSession && currentSession.id === s.id) {
+          const remaining = sessionsCache.filter(x => x.messages && x.messages.length > 0);
+          if (remaining.length > 0) await openSession(remaining[0].id);
+          else await startBlankSession(false);
+        }
+        await showSessionsModal();
+        showToast('چت حذف شد');
+      });
+      listEl.appendChild(item);
+    });
+  }
+  show($('sessions-modal'));
+}
+
+function exportBackupJSON() {
+  const visible = sessionsCache.filter(s => s.messages && s.messages.length > 0);
+  const data = { exportedAt: new Date().toISOString(), sessions: visible };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'shimiyar_backup_' + Date.now() + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('فایل پشتیبان دانلود شد');
+}
+
+function importBackupJSON(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const arr = parsed.sessions || (Array.isArray(parsed) ? parsed : []);
+      if (!arr.length) throw new Error('فایل معتبر نیست');
+      for (const s of arr) {
+        if (s && s.id && s.messages) {
+          try { if (db) await idbPut('sessions', s); } catch (err) {}
+        }
+      }
+      const ls = getLocalBackupList();
+      const merged = [...arr, ...ls.filter(b => !arr.some(a => a.id === b.id))];
+      setLocalBackupList(merged);
+      await refreshSessionsListCache();
+      await showSessionsModal();
+      showToast('پشتیبان با موفقیت بازیابی شد ✅');
+    } catch (err) {
+      showToast('خطا در بازیابی: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+async function callGroqSingle(messages, temperature, model, maxTokens = CONFIG.maxTokens) {
+  const apiKey = localStorage.getItem(CONFIG.apiKey);
+  if (!apiKey) throw new Error('کلید API تنظیم نشده است');
+
+  const res = await fetch(CONFIG.apiUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + apiKey,
+    },
+    body: JSON.stringify({ model, messages, temperature, max_tokens: maxTokens }),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    const err = new Error(`خطای API (${res.status})`);
+    err.status = res.status;
+    err.raw = errText;
+    throw err;
+  }
+
+  const data = await res.json();
+  const choice = data.choices?.[0];
+  return {
+    content: choice?.message?.content || '',
+    finishReason: choice?.finish_reason || '',
+    usage: data.usage || null
+  };
+}
+
+function getCandidateModels(preferred, list) {
+  const models = [];
+  if (preferred && preferred !== 'auto') models.push(preferred);
+  for (const m of list) if (!models.includes(m)) models.push(m);
+  return models;
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function callGroqSmart(messages, temperature = 0.6, isVision = false, allowContinuation = true) {
+  const preferred = getModel();
+  const list = isVision ? CONFIG.visionModels : CONFIG.textModels;
+  const candidates = getCandidateModels(isVision ? null : preferred, list);
+
+  let lastErr = null;
+  for (const model of candidates) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const result = await callGroqSingle(messages, temperature, model);
+        let fullContent = result.content;
+
+        if (allowContinuation && result.finishReason === 'length' && fullContent.trim()) {
+          let contCount = 0;
+          let currentModel = model;
+          while (contCount < 2 && fullContent.trim()) {
+            contCount++;
+            try {
+              const contMessages = [
+                ...messages,
+                { role: 'assistant', content: fullContent },
+                { role: 'user', content: 'ادامه متن را از همان‌جا که قطع شد، بدون تکرار و بدون مقدمه ادامه بده و جمله/بخش نیمه‌کاره را کامل کن.' }
+              ];
+              const contRes = await callGroqSingle(contMessages, temperature, currentModel);
+              if (contRes.content && contRes.content.trim()) {
+                fullContent += '\n' + contRes.content.trim();
+              }
+              if (contRes.finishReason !== 'length') break;
+            } catch (contErr) {
+              break;
+            }
+          }
+        }
+        return fullContent || 'پاسخی دریافت نشد';
+      } catch (err) {
+        lastErr = err;
+        if (err.status === 429) {
+          await sleep(2200);
+          continue;
+        }
+        if (err.status === 401 || err.status === 403) break;
+        break;
+      }
+    }
+    if (lastErr && (lastErr.status === 401 || lastErr.status === 403)) break;
+  }
+
+  const detail = lastErr?.raw ? lastErr.raw.slice(0, 180) : (lastErr?.message || '');
+  throw new Error('همه مدل‌ها به سقف مصرف یا خطا خوردن. چند ثانیه صبر کن یا کلید/مدل را چک کن. (' + detail + ')');
+}
+
+function buildSystemPrompt() {
+  return `تو یک دستیار متخصص و همه‌فن‌حریف در رشته شیمی هستی و به زبان فارسی روان پاسخ می‌دهی.
+قوانین:
+1. به همه گرایش‌های شیمی پاسخ بده: آلی، معدنی، تجزیه، شیمی فیزیک، شیمی کوانتومی، پلیمر، بیوشیمی، شیمی صنعتی، شیمی محیط زیست، نانوشیمی، شیمی‌درمانی، استوکیومتری و...
+2. پاسخ‌ها باید کامل، دقیق و علمی باشند و هیچ‌وقت وسط جمله تمام نشوند.
+3. از مارک‌داون تمیز استفاده کن: تیتر ###، لیست، **بولد**، و در صورت نیاز جدول ۲ ستونه.
+4. اگر درباره مولکول یا ساختار شیمیایی بود، یک خط جداگانه:
+[SMILES: کد_اسمایلز_معتبر]
+مثال: [SMILES: O] برای آب، [SMILES: c1ccccc1] برای بنزن، [SMILES: CCO] برای اتانول.
+5. اگر کاربر درخواست تصویرسازی مفهومی/آزمایشگاهی/سه‌بعدی/شماتیک کرد (غیر از ساختار ۲بعدی)، یک خط جداگانه:
+[IMAGE: English detailed prompt...]
+6. فرمول‌ها و معادلات را با زیرنویس/بالانویس یونیکد یا LaTeX داخل $$...$$ بنویس.
+7. اگر فایل/عکس فرستاده شد، دقیق تحلیل و بررسی کن.
+8. اگر سوال خارج از شیمی بود، مؤدبانه بگو تخصص تو شیمی است.`;
+}
+
+async function sendMessage() {
+  const input = $('chat-input');
+  const sendBtn = $('send-btn');
+  const text = input.value.trim();
+  const hasAttachments = pendingAttachments.length > 0;
+  if (!text && !hasAttachments) { showToast('متن یا فایل/عکس پیوست کن'); return; }
+
+  const apiKey = localStorage.getItem(CONFIG.apiKey);
+  if (!apiKey) { await renderMessageToUI('system', 'ابتدا کلید API را در تب تنظیمات وارد کن.'); return; }
+
+  if (!currentSession) await startBlankSession(true);
+  if (!Array.isArray(currentSession.messages)) currentSession.messages = [];
+  if (currentSession.messages.length === 0) {
+    currentSession.title = (text || pendingAttachments[0]?.name || 'تحلیل فایل').slice(0, 32);
+  }
+
+  const attachmentsToSend = [...pendingAttachments];
+  const imageAtts = attachmentsToSend.filter(a => a.type === 'image');
+  const textAtts = attachmentsToSend.filter(a => a.type === 'text');
+
+  let displayText = text;
+  if (!displayText) {
+    if (imageAtts.length > 0) displayText = 'این تصویر را تحلیل کن؛ اگر ساختار مولکولی یا فرمول شیمیایی دارد توضیح بده و اسمایلزش را بده.';
+    else displayText = 'محتوای این فایل را تحلیل و خلاصه کن و نکات شیمیایی مهمش را بگو.';
+  }
+
+  await renderMessageToUI('user', displayText, attachmentsToSend);
+
+  let apiText = displayText;
+  if (textAtts.length > 0) {
+    apiText += '\n\n--- محتوای فایل‌های پیوست‌شده ---';
+    textAtts.forEach(a => { apiText += `\n\n[فایل: ${a.name}]\n${a.content}`; });
+  }
+
+  const storedAttachments = attachmentsToSend.map(a => {
+    if (a.type === 'image') return { type: 'image', name: a.name, dataUrl: a.dataUrl };
+    return { type: 'text_meta', name: a.name };
+  });
+
+  currentSession.messages.push({
+    role: 'user',
+    content: displayText + (textAtts.length ? `\n(فایل‌های پیوست: ${textAtts.map(a => a.name).join('، ')})` : ''),
+    attachments: storedAttachments,
+    _apiText: apiText
+  });
+  await saveCurrentSession();
+
+  input.value = '';
+  pendingAttachments = [];
+  renderPendingAttachments();
+  sendBtn.disabled = true;
+
+  const thinkingDiv = await renderMessageToUI('assistant', '⏳ در حال بررسی و تحلیل...');
+
+  try {
+    const systemPrompt = buildSystemPrompt();
+    const recentMsgs = currentSession.messages.slice(-6);
+
+    const apiMessages = [{ role: 'system', content: systemPrompt }];
+    for (const m of recentMsgs) {
+      if (m.role === 'system') apiMessages.push({ role: 'user', content: String(m.content || '') });
+      else apiMessages.push({ role: m.role, content: String(m._apiText || m.content || '') });
+    }
+
+    let answer = '';
+    if (imageAtts.length > 0) {
+      const lastMsg = apiMessages[apiMessages.length - 1];
+      const contentParts = [{ type: 'text', text: lastMsg.content }];
+      imageAtts.forEach(img => {
+        contentParts.push({ type: 'image_url', image_url: { url: img.dataUrl } });
+      });
+      lastMsg.content = contentParts;
+      answer = await callGroqSmart(apiMessages, 0.45, true, false);
+    } else {
+      answer = await callGroqSmart(apiMessages, 0.6, false, true);
+    }
+
+    const lastUserMsg = currentSession.messages[currentSession.messages.length - 1];
+    if (lastUserMsg) delete lastUserMsg._apiText;
+
+    await renderRichContent(thinkingDiv, answer);
+
+    const extractedBlocks = extractBlocks(answer).blocks;
+    const smilesCount = extractedBlocks.filter(b => b.type === 'smiles').length;
+    const imageCount = extractedBlocks.filter(b => b.type === 'image').length;
+    const wantsDrawing = /رسم|بکش|ساختار|تصویر|شکل|اسمایلز|smiles|مولکول|شبیه|سه‌بعدی|سه بعدی|شماتیک|نقاشی/i.test(displayText);
+    if (wantsDrawing && smilesCount === 0 && imageCount === 0) {
+      try {
+        const extra = await callGroqSmart([
+          { role: 'system', content: 'اگر مولکول شیمیایی مشخصی وجود دارد، فقط [SMILES: کد] بده. اگر درخواست تصویر مفهومی بوده، فقط [IMAGE: english prompt] بده. هیچ توضیح اضافه نده.' },
+          { role: 'user', content: 'سوال: ' + displayText + '\nپاسخ: ' + answer }
+        ], 0.2, false, false);
+        const extraBlocks = extractBlocks(extra).blocks;
+        for (const b of extraBlocks) {
+          if (b.type === 'smiles') thinkingDiv.appendChild(await buildMoleculeVisual(b.content));
+          else if (b.type === 'image') thinkingDiv.appendChild(buildAiImageElement(b.content));
+        }
+      } catch (e) {}
+    }
+
+    currentSession.messages.push({ role: 'assistant', content: answer });
+    await saveCurrentSession();
+    $('chat-messages').scrollTop = $('chat-messages').scrollHeight;
+  } catch (err) {
+    const lastUserMsg = currentSession.messages[currentSession.messages.length - 1];
+    if (lastUserMsg) delete lastUserMsg._apiText;
+    thinkingDiv.textContent = '❌ ' + err.message;
+  } finally {
+    sendBtn.disabled = false;
+    input.focus();
+  }
+}
+
+const PRESETS = [
+  { name: 'آب', smiles: 'O' },
+  { name: 'متان', smiles: 'C' },
+  { name: 'اتانول', smiles: 'CCO' },
+  { name: 'بنزن', smiles: 'c1ccccc1' },
+  { name: 'استیک اسید', smiles: 'CC(=O)O' },
+  { name: 'آمونیاک', smiles: 'N' },
+  { name: 'دی‌اکسید کربن', smiles: 'O=C=O' },
+  { name: 'کافئین', smiles: 'Cn1cnc2c1c(=O)n(C)c(=O)n2C' },
+  { name: 'آسپرین', smiles: 'CC(=O)Oc1ccccc1C(=O)O' },
+  { name: 'گلوکز', smiles: 'OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@@H]1O' },
+];
+
+function initDraw() {
+  const presetsEl = $('presets');
+  PRESETS.forEach(p => {
+    const btn = document.createElement('button');
+    btn.className = 'preset-chip';
+    btn.textContent = p.name;
+    btn.addEventListener('click', () => { $('mol-input').value = p.name; renderDrawMolecule(p.smiles, p.name); });
+    presetsEl.appendChild(btn);
+  });
+
+  $('render-smiles-btn').addEventListener('click', () => {
+    const val = $('mol-input').value.trim();
+    if (!val) return;
+    renderDrawMolecule(normalizeSmiles(val), val);
+  });
+
+  $('pubchem-btn').addEventListener('click', lookupMolecule);
+
+  $('ask-ai-mol-btn').addEventListener('click', () => {
+    const val = currentDrawSmiles || $('mol-input').value.trim();
+    if (!val) return;
+    document.querySelector('.tab[data-tab="chat"]').click();
+    $('chat-input').value = `درباره ساختار مولکولی با SMILES زیر توضیح بده، ساختارش را رسم کن و اگر نیاز بود تصویر سه‌بعدی/مفهومی هم بساز: ${val}`;
+    $('chat-input').focus();
+  });
+
+  $('save-mol-btn').addEventListener('click', saveCurrentMolecule);
+  $('download-mol-btn').addEventListener('click', downloadCurrentMolecule);
+
+  renderGallery();
+}
+
+async function renderDrawMolecule(smiles, label) {
+  const preview = $('draw-preview');
+  const status = $('draw-status');
+  status.textContent = '';
+  status.className = 'draw-status';
+  preview.innerHTML = '';
+  currentDrawSmiles = normalizeSmiles(smiles);
+
+  try {
+    const el = await buildMoleculeVisual(currentDrawSmiles);
+    preview.appendChild(el);
+    if (label) status.textContent = `رسم شد: ${label}`;
+  } catch (e) {
+    status.textContent = '❌ ' + e.message;
+    status.className = 'draw-status err';
+  }
+}
+
+async function lookupMolecule() {
+  const name = $('mol-input').value.trim();
+  const status = $('draw-status');
+  if (!name) return;
+  status.textContent = '⏳ جستجو...';
+  status.className = 'draw-status';
+
+  if (/^[A-Za-z0-9@+\-\[\]\(\)=#$:\/\\\.]+$/.test(name) && !/\s/.test(name) && name.length > 1) {
+    await renderDrawMolecule(name, name);
+    return;
+  }
+
+  try {
+    const url = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(name)}/property/CanonicalSMILES,IsomericSMILES/JSON`;
+    const res = await fetch(url);
+    if (res.ok) {
+      const data = await res.json();
+      const prop = data.PropertyTable?.Properties?.[0];
+      const smi = prop?.IsomericSMILES || prop?.CanonicalSMILES;
+      if (smi) { await renderDrawMolecule(smi, name); return; }
+    }
+  } catch (e) {}
+
+  try {
+    status.textContent = '⏳ دریافت SMILES با هوش مصنوعی...';
+    const aiSmiles = await callGroqSmart([
+      { role: 'system', content: 'فقط کد SMILES معتبر برای ترکیب خواسته‌شده را بنویس. هیچ توضیحی نده.' },
+      { role: 'user', content: name }
+    ], 0.1, false, false);
+    const clean = normalizeSmiles(aiSmiles);
+    if (clean) { await renderDrawMolecule(clean, name + ' (از AI)'); return; }
+  } catch (e) {}
+
+  status.textContent = '❌ ترکیب پیدا نشد (اینترنت/VPN و کلید API را چک کن)';
+  status.className = 'draw-status err';
+}
+
+async function saveToGallery(smiles, name, dataUrl) {
+  const item = {
+    id: Date.now() + Math.floor(Math.random() * 1000),
+    name: name || smiles,
+    smiles,
+    img: dataUrl,
+    date: new Date().toLocaleDateString('fa-IR')
+  };
+  try { if (db) await idbPut('gallery', item); } catch (e) {}
+  await renderGallery();
+}
+
+async function saveCurrentMolecule() {
+  if (!currentDrawSmiles) { showToast('اول یک ساختار رسم کن'); return; }
+  const status = $('draw-status');
+  try {
+    status.textContent = '⏳ در حال ذخیره در حافظه گوشی...';
+    const img = await exportSmilesPng(currentDrawSmiles);
+    const label = $('mol-input').value.trim() || currentDrawSmiles;
+    await saveToGallery(currentDrawSmiles, label, img);
+    status.textContent = '✅ در حافظه گوشی ذخیره شد';
+    status.className = 'draw-status';
+    showToast('مولکول ذخیره شد');
+  } catch (e) {
+    status.textContent = '❌ ' + e.message;
+    status.className = 'draw-status err';
+  }
+}
+
+async function downloadCurrentMolecule() {
+  if (!currentDrawSmiles) { showToast('اول یک ساختار رسم کن'); return; }
+  try {
+    const dataUrl = await exportSmilesPng(currentDrawSmiles);
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = 'molecule_' + Date.now() + '.png';
+    a.click();
+    showToast('تصویر PNG دانلود شد');
+  } catch (e) { showToast('خطا در دانلود: ' + e.message); }
+}
+
+async function renderGallery() {
+  const gEl = $('gallery');
+  let gallery = [];
+  try { if (db) gallery = await idbGetAll('gallery'); } catch (e) {}
+  gallery.sort((a, b) => (b.id || 0) - (a.id || 0));
+  gEl.innerHTML = '';
+  if (gallery.length === 0) {
+    gEl.innerHTML = '<p style="font-size:12px;color:#94a3b8;text-align:center;grid-column:1/-1;">هنوز موردی ذخیره نکردی.</p>';
+    return;
+  }
+  gallery.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'gallery-item';
+    div.innerHTML = `
+      <button class="g-del">✕</button>
+      <img src="${item.img}" alt="${escapeHtml(item.name)}">
+      <div class="g-name">${escapeHtml(item.name)}</div>
+      <div class="g-smiles">${escapeHtml(item.smiles)}</div>
+    `;
+    div.querySelector('img').addEventListener('click', () => { $('mol-input').value = item.smiles; renderDrawMolecule(item.smiles, item.name); });
+    div.querySelector('.g-del').addEventListener('click', async (e) => {
+      e.stopPropagation();
+      try { if (db) await idbDelete('gallery', item.id); } catch (err) {}
+      await renderGallery();
+      showToast('آیتم حذف شد');
+    });
+    gEl.appendChild(div);
+  });
+}
+
+function initSettings() {
+  const savedKey = localStorage.getItem(CONFIG.apiKey);
+  if (savedKey) {
+    $('api-key-input').value = savedKey;
+    setStatus('api-status', 'کلید API ذخیره شده ✅', 'ok');
+  }
+  $('model-select').value = getModel();
+
+  $('save-api-key').addEventListener('click', () => {
+    const key = $('api-key-input').value.trim();
+    if (!key) { setStatus('api-status', 'لطفاً کلید را وارد کنید', 'err'); return; }
+    if (!key.startsWith('gsk_')) { setStatus('api-status', 'کلید باید با gsk_ شروع شود', 'err'); return; }
+    localStorage.setItem(CONFIG.apiKey, key);
+    setStatus('api-status', 'کلید ذخیره شد ✅', 'ok');
+    showToast('کلید API ذخیره شد');
+  });
+
+  $('save-model').addEventListener('click', () => {
+    localStorage.setItem(CONFIG.modelKey, $('model-select').value);
+    setStatus('model-status', 'مدل ذخیره شد ✅', 'ok');
+    showToast('مدل تغییر کرد');
+  });
+
+  $('change-pw-btn').addEventListener('click', async () => {
+    const cur = $('cur-pw-input').value;
+    const nw = $('new-pw-input').value.trim();
+    if (!cur || !nw) { setStatus('pw-status', 'رمز فعلی و جدید را وارد کن', 'err'); return; }
+    if (nw.length < 4) { setStatus('pw-status', 'رمز جدید حداقل ۴ کاراکتر باشد', 'err'); return; }
+    const ok = await verifyPassword(cur);
+    if (!ok) { setStatus('pw-status', 'رمز فعلی اشتباه است', 'err'); return; }
+    localStorage.setItem(CONFIG.passwordKey, await sha256(nw));
+    $('cur-pw-input').value = '';
+    $('new-pw-input').value = '';
+    setStatus('pw-status', 'رمز عبور شخصی با موفقیت تغییر کرد ✅', 'ok');
+    showToast('رمز عبور تغییر کرد');
+  });
+
+  $('reset-password').addEventListener('click', async () => {
+    const ok = await askConfirm('رمز به حالت پیش‌فرض (shimiyar123) برگردد؟', 'بازنشانی رمز عبور', true);
+    if (ok) {
+      localStorage.removeItem(CONFIG.passwordKey);
+      localStorage.removeItem(CONFIG.sessionLoginKey);
+      location.reload();
+    }
+  });
+}
+
+function setStatus(id, text, cls) {
+  const el = $(id);
+  el.textContent = text;
+  el.className = 'status ' + (cls || '');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initLogin();
+  $('login-btn').addEventListener('click', handleLogin);
+  $('login-password').addEventListener('keydown', (e) => { if (e.key === 'Enter') handleLogin(); });
+  $('logout-btn').addEventListener('click', logout);
+
+  const resetLoginBtn = document.getElementById('reset-login-pw-btn');
+  if (resetLoginBtn) {
+    resetLoginBtn.addEventListener('click', async () => {
+      const ok = await askConfirm('رمز عبور ذخیره‌شده پاک شود و به پیش‌فرض shimiyar123 برگردد؟', 'بازنشانی رمز', true);
+      if (ok) {
+        localStorage.removeItem(CONFIG.passwordKey);
+        localStorage.removeItem(CONFIG.sessionLoginKey);
+        location.reload();
+      }
+    });
+  }
+
+  $('confirm-cancel').addEventListener('click', () => closeConfirm(false));
+  $('confirm-ok').addEventListener('click', () => closeConfirm(true));
+  $('confirm-modal').addEventListener('click', (e) => {
+    if (e.target === $('confirm-modal')) closeConfirm(false);
+  });
+});
+</script>
+</body>
+</html>
