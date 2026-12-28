@@ -1828,7 +1828,7 @@ function initSettings() {
   $('save-api-key').addEventListener('click', () => {
     const key = $('api-key-input').value.trim();
     if (!key) { setStatus('api-status', 'لطفاً کلید را وارد کنید', 'err'); return; }
-    if (!key.startsWith('gsk_')) { setStatus('api-status', 'کلید باید با gsk_ شروع شود', 'err'); return; }
+    if (!key.startsWith('gsk_') && !key.startsWith('AIza')) { setStatus('api-status', 'کلید باید با gsk_ یا AIza شروع شود', 'err'); return; }
     localStorage.setItem(CONFIG.apiKey, key);
     setStatus('api-status', 'کلید ذخیره شد ✅', 'ok');
     showToast('کلید API ذخیره شد');
